@@ -119,14 +119,18 @@ async function getTemplate(templateId) {
   return sgFetch(`/templates/${templateId}`);
 }
 
-async function createVersion(templateId, { name, subject, htmlContent }) {
+async function createVersion(templateId, { name, subject, htmlContent, plainContent }) {
   return sgFetch(`/templates/${templateId}/versions`, {
     method: 'POST',
     body: JSON.stringify({
       name,
       subject,
       html_content: htmlContent,
-      generate_plain_content: true,
+      // Explicit plain text keeps the Handlebars blocks ({{#if}}, {{#each}}).
+      // SendGrid's generated plain text drops them, so e.g. agent-welcome
+      // showed both the OTP and the FirstConnect sign-in lines to everyone.
+      plain_content: plainContent,
+      generate_plain_content: false,
       active: 0,
       editor: 'code',
     }),
@@ -212,6 +216,7 @@ async function commandStaging(templateArg) {
         name: versionName,
         subject: config.subject,
         htmlContent,
+        plainContent: plainText,
       });
       if (!JSON_OUTPUT) console.log(`    Deployed as INACTIVE version "${versionName}" (${version.id})`);
       if (config.testData && Object.keys(config.testData).length > 0) {
