@@ -4,6 +4,9 @@
  */
 export function htmlToPlainText(html) {
   let text = html;
+  // Remove HTML comments, incl. MSO conditional blocks (otherwise "96" from
+  // <o:PixelsPerInch> leaks into the text). Handlebars blocks are not comments.
+  text = text.replace(/<!--[\s\S]*?-->/g, '');
   // Remove style/script blocks
   text = text.replace(/<style[\s\S]*?<\/style>/gi, '');
   text = text.replace(/<script[\s\S]*?<\/script>/gi, '');
